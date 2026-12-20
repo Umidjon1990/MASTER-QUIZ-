@@ -1,10 +1,11 @@
 import OpenAI from "openai";
+import { TEXT_MODEL, useTextModel } from "./ai-model";
 import fs from "fs";
 import path from "path";
 import os from "os";
 import { execSync } from "child_process";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = useTextModel(new OpenAI({ apiKey: process.env.OPENAI_API_KEY }));
 
 function convertToMp3(inputPath: string): string {
   const outputPath = inputPath.replace(/\.[^.]+$/, "_converted.mp3");
@@ -242,13 +243,12 @@ Javobni faqat JSON formatda ber: {"score": <5-10>, "feedback": "<30-50 so'zli do
   }
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: TEXT_MODEL,
     messages: [
       { role: "system", content: systemMessage },
       { role: "user", content: userMessage },
     ],
     response_format: { type: "json_object" },
-    temperature: 0.95,
   });
 
   const content = response.choices[0].message.content || '{"score": 0, "feedback": "Xatolik yuz berdi"}';
